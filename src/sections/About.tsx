@@ -3,8 +3,9 @@ import { Section } from '@/components/Section'
 import { fotos } from '@/content/fotos'
 import { gsap, MOVIMENTO, useGSAP } from '@/motion/gsap'
 
-// Posição inicial da lupa sobre a foto (também a posição fixa com reduced-motion).
-const lupaInicial = { '--lx': '30%', '--ly': '42%' } as CSSProperties
+// Posição inicial da lupa sobre a foto, em % da largura e da altura (também a posição fixa
+// com reduced-motion). Números sem unidade: o CSS converte em % (recorte) e em cqw (anel).
+const lupaInicial = { '--lx': 30, '--ly': 42 } as CSSProperties
 
 export function About() {
   const ref = useRef<HTMLElement>(null)
@@ -19,8 +20,8 @@ export function About() {
             scrollTrigger: { trigger: '[data-lupa-foto]', start: 'top 85%', end: 'bottom 15%', scrub: true },
             defaults: { ease: 'sine.inOut' },
           })
-          .to('[data-lupa-foto]', { '--lx': '55%', '--ly': '62%' })
-          .to('[data-lupa-foto]', { '--lx': '76%', '--ly': '38%' })
+          .to('[data-lupa-foto]', { '--lx': 55, '--ly': 62 })
+          .to('[data-lupa-foto]', { '--lx': 76, '--ly': 38 })
       })
       return () => mm.revert()
     },
@@ -50,10 +51,12 @@ export function About() {
           <div
             data-lupa-foto
             style={lupaInicial}
-            className="figurinha relative [--r:4rem] md:[--r:6rem]"
+            className="figurinha relative [container-type:inline-size] [--r:4rem] md:[--r:6rem]"
           >
             <img
               src={fotos.equipe.src}
+              srcSet={fotos.equipe.srcSet}
+              sizes="(min-width: 1152px) 560px, (min-width: 768px) 48vw, 92vw"
               alt={fotos.equipe.alt}
               width={1200}
               height={900}
@@ -66,11 +69,11 @@ export function About() {
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="absolute inset-0 h-full w-full scale-[1.8] rounded-xl object-cover [clip-path:circle(calc(var(--r)/1.8)_at_var(--lx)_var(--ly))] [transform-origin:var(--lx)_var(--ly)]"
+              className="absolute inset-0 h-full w-full scale-[1.8] rounded-xl object-cover [clip-path:circle(calc(var(--r)/1.8)_at_calc(var(--lx)*1%)_calc(var(--ly)*1%))] [transform-origin:calc(var(--lx)*1%)_calc(var(--ly)*1%)]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-(--ly) left-(--lx) size-[calc(var(--r)*2)] -translate-x-1/2 -translate-y-1/2 rounded-full border-[10px] border-tinta"
+              className="pointer-events-none absolute top-0 left-0 size-[calc(var(--r)*2)] rounded-full border-[10px] border-tinta [translate:calc(var(--lx)*1cqw_-_50%)_calc(var(--ly)*0.75cqw_-_50%)] will-change-[translate]"
             >
               <div className="absolute top-[88%] left-[88%] h-5 w-[70%] origin-left rotate-45 rounded-full bg-crista" />
             </div>

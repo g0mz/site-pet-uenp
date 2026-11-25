@@ -103,5 +103,4 @@
   /* Foto como figurinha: borda branca grossa, canto arredondado e sombra dura. */
   .figurinha {
     @apply rounded-2xl border-[6px] border-papel bg-papel shadow-figurinha;
-  }
-}
+  }}

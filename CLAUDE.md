@@ -29,7 +29,7 @@ O evento é o **Quintas da Ciência da UENP**, feira de popularização da ciên
 
 ## Stack escolhido
 
-Vite + React + TypeScript, Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Aceternity/Magic UI para efeitos), Lenis (`lenis/react`), GSAP com ScrollTrigger (`@gsap/react`, hook `useGSAP`) e three.js via React Three Fiber + drei. Gerenciador: **pnpm**, Node 24 (fixado em `.nvmrc` e `engines`).
+Vite + React + TypeScript, Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Aceternity/Magic UI para efeitos), Lenis (`lenis/react`), GSAP com ScrollTrigger (`@gsap/react`, hook `useGSAP`) (three.js saiu em 2026-11-24, junto com a cena 3D da hero). Gerenciador: **pnpm**, Node 24 (fixado em `.nvmrc` e `engines`).
 
 Next.js com Turbopack foi considerado e descartado em favor da simplicidade do Vite. Como o site é uma SPA, título, descrição e tags Open Graph (prévia de link no WhatsApp e no Instagram) vão escritos direto no `index.html`, porque os robôs não executam o JavaScript.
 
@@ -51,7 +51,6 @@ src/
   sections/     Hero, About, HowItWorks, Editions, Team, Signup, Contact
   components/   ui/ (shadcn + Aceternity/Magic UI) e compartilhados
   motion/       SmoothScroll.tsx (Lenis + ScrollTrigger), useReducedMotion
-  three/        HeroScene.tsx
   App.tsx, main.tsx, index.css
 ```
 Sem pastas genéricas de hooks/utils antes de precisar.
@@ -59,7 +58,7 @@ Sem pastas genéricas de hooks/utils antes de precisar.
 **Movimento e 3D**
 - Um único `<ReactLenis root>` no topo, com `autoRaf: false`, o `gsap.ticker` dirigindo o Lenis e `ScrollTrigger.update` a cada scroll. Cada seção anima com `useGSAP` no próprio escopo.
 - Com `prefers-reduced-motion`: Lenis desligado, animações GSAP reduzidas a fade simples e cena 3D estática.
-- 3D: um único `<Canvas>` no hero, carregado com `React.lazy` e pausado fora da tela. Geometria procedural (drei/three), sem `.glb` até existir um modelo de verdade.
+- 3D: substituído em 2026-11-24 pela órbita de personagens em 2D (ver "Arquitetura"). Com reduced-motion, a turma fica parada na órbita.
 - Componentes Aceternity/Magic UI adicionados sob demanda pelo registry do shadcn, nunca antecipados.
 - Fontes auto-hospedadas via `@fontsource-variable/*`, sem Google Fonts. Inter de placeholder até a etapa de design.
 
@@ -89,7 +88,7 @@ Ajustes feitos na fundação em relação às decisões:
 
 ```bash
 pnpm dev                 # servidor local em http://localhost:5173/site-pet-uenp/
-pnpm build               # tsc -b + vite build (saída em dist/)
+pnpm build               # tsc -b + vite build + build SSR + pré-render (saída em dist/)
 pnpm lint                # oxlint
 pnpm typecheck           # tsc -b
 pnpm test:e2e            # Playwright contra o build (sobe vite preview na porta 4173)
@@ -100,13 +99,25 @@ O CI (`.github/workflows/ci.yml`) roda lint, build e e2e em todo push e PR. Na `
 
 ## Arquitetura
 
+**Performance (auditoria de 2026-11-24).** Medido no build com o Chrome DevTools, celular simulado (CPU 4× mais lenta, 4G lento): LCP de 3,2 s para 1,0–1,2 s, CLS 0, Lighthouse 100 em acessibilidade, boas práticas e SEO. O que sustenta isso, e não deve ser desfeito sem medir:
+- Pré-render: `src/entry-server.tsx` + `scripts/prerender.mjs` colocam o HTML da página no `dist/index.html` e embutem o CSS (sem pedido que bloqueia a pintura). `main.tsx` hidrata (`hydrateRoot`). Todo componente precisa renderizar igual no servidor e no primeiro render do cliente: nada de `window`/`navigator` no render (use efeito), e `useSyncExternalStore` com valor de servidor.
+- O texto da hero não tem animação de entrada (é o LCP). A turma nasce invisível e o JS a revela ao posicioná-la.
+- `vite.config.ts` pré-carrega as fontes críticas (Bricolage latin, Atkinson 400/700).
+- Imagens com `srcSet`/`sizes`: fotos têm `-m.webp` (metade), personagens `-p.webp` (400 px de altura), logo `logo-quintas-p.webp` (440 px). As grandes ficam para telas retina.
+- A galeria (Vaul) é um pedaço separado do JS (`GaleriaCompleta.tsx`), baixado ao passar o mouse no botão.
+- Vidro: mapas de refração calculados num Web Worker (`mapas.worker.ts`) com cache por tamanho; os itens do cabeçalho só ligam o filtro no hover/foco (`ativo`).
+- O Lenis roda primeiro no ticker do GSAP (`gsap.ticker.add(..., false, true)`) para ler o scroll antes dos efeitos escreverem estilos.
+- Efeitos de scroll devem ser reversíveis (fazem na descida, desfazem na subida): `scrub` ou `toggleActions` com `reverse`, nunca `once`.
+
 - `src/App.tsx`: cabeçalho fixo (marca, links e botão "Participar"), `<SmoothScroll>` em volta de tudo e as seções em ordem: Hero, O que é (`About`), Percurso (`HowItWorks`), Edições, Quem faz (`Team`), Como participar (`Signup`).
 - `src/content/`: `site.ts`, `next-event.ts`, `sitios.ts` (paradas do percurso), `editions.ts`, `team.ts` (coordenação e grupos) e `fotos.ts` (fotos em `public/fotos/*.webp`, sempre com `BASE_URL`).
 - `src/motion/`: `gsap.ts` registra ScrollTrigger e `useGSAP` uma vez e exporta `MOVIMENTO` (a media query `prefers-reduced-motion: no-preference`). `SmoothScroll.tsx` liga o Lenis ao ticker do GSAP. `useReducedMotion.ts`.
 - Cada seção tem o próprio efeito de scroll, com `useGSAP` no escopo dela e dentro de `gsap.matchMedia().add(MOVIMENTO, ...)`. Com reduced-motion a página fica parada.
 - `src/components/Section.tsx`: casca de seção (âncora, título, largura) que aceita `ref` para o efeito da seção.
 - `src/sections/NextEventBlock.tsx`: bloco que reage ao `status` do próximo evento, usado no Hero e em "Como participar". Tem `data-testid="proximo-evento"`, que o teste de fumaça usa.
-- `src/three/HeroScene.tsx`: modelos prontos do poly.pizza em `public/modelos/*.glb` (DNA, microscópio, frasco, borboleta e tricerátopo; créditos CC-BY no rodapé do `App.tsx`), carregados com `useGLTF` e normalizados por tamanho (`SkeletonUtils.clone` por causa do tricerátopo animado). Flutuam (`Float`), seguem o mouse e se espalham com o `progresso` que o GSAP passa por ref. Fundo do hero: degradê de céu, sol com raios girando, nuvens com parallax e brilhos, tudo em CSS/SVG.
+- Hero "Órbita do Sítio" (`src/sections/Hero.tsx`, 2026-11-24): os sete personagens da logo (`src/content/personagens.ts`, imagens em `public/personagens/*.webp`) giram numa elipse inclinada em volta da logo do evento (`public/logo-quintas.webp`). O tracejado e o pé de cada personagem saem do mesmo cálculo, então ninguém sai da linha; o movimento é só `transform` 3D escrito direto no estilo (com `left/top` tremia). No desktop o scroll prende a hero: a turma acelera, a órbita abre um pouco e a logo dá exatamente uma volta (só o miolo gira; borda e sombra ficam num círculo parado). No celular não prende. Fundo em `HeroCeu.tsx`: degradê da noite para o dia, estrelas, duas constelações, planeta, lua e estrela cadente, tudo em traço mínimo. A cena 3D (three.js) foi removida.
+- Vidro líquido (estilo iOS 26) só em barras e botões: `src/components/glass/LiquidGlass.tsx`, uma camada que vai dentro de um elemento `relative isolate` de fundo transparente. Usado no cabeçalho (`src/components/Cabecalho.tsx`, cápsula flutuante fixa que troca o texto para branco sobre a hero e tinta depois dela), no "Participar", no "Ver todas as fotos" e no "Fazer inscrição". No motor Chrome é refração de verdade: filtro SVG no `backdrop-filter` com mapa de deslocamento calculado em `mapas.ts` (bisel convexo + lei de Snell), aberração cromática (R, G e B desviados diferente) e reflexo especular. Safari e Firefox não aceitam SVG no `backdrop-filter`; neles entra uma imitação em CSS (anel de lente na borda, fio vermelho/azul e reflexo), não o vidro fosco, por escolha do usuário. Em dev, `?sem-refracao` na URL mostra essa versão no Chrome. O `expo-glass-effect` foi descartado: é só iOS nativo e na web vira uma `View` comum.
+- Personagens: arte do desenho animado de 2012 (Globo/Mixer), escolhida pelo usuário mesmo com direitos autorais. Origem de cada imagem em `material/personagens/README.md`. Dona Benta e Tia Nastácia só existem em baixa resolução e aparecem menores (`menor: true`).
 
 ## Design implementado: "feira de figurinhas" (frontend-design, 2026-11-21)
 
@@ -116,13 +127,13 @@ Escolhida entre três direções (livro pop-up, expedição na mata e feira de f
 - Tipografia: Bricolage Grotesque (títulos, peso 800) e Atkinson Hyperlegible (corpo, 18 px).
 - Linguagem visual: fotos como figurinhas (classe `.figurinha`: borda branca grossa, canto arredondado, sombra dura sem desfoque) e cartões levemente tortos com borda tinta.
 - Efeito por seção (pedido do usuário, no lugar da regra do destaque único):
-  - Hero: título em duas linhas com contorno e sombra tinta; objetos 3D flutuam e seguem o mouse; ao rolar, se espalham e as nuvens sobem em velocidades diferentes.
+  - Hero: título em duas linhas com contorno e sombra tinta; a turma do Sítio gira em volta da logo (ver "Hero Órbita do Sítio" acima).
   - O que é: uma lupa passeia pela foto e amplia o que está embaixo (variáveis CSS `--lx`/`--ly` animadas pelo GSAP).
   - Percurso: cartões dos sítios grudam (`sticky`) e se empilham; o de baixo encolhe e entorta.
   - Edições: a colagem de fotos chega espalhada e se cola no lugar (scrub); contagem com NumberFlow.
   - Quem faz: os selos caem e quicam (`bounce.out`, uma vez).
   - Como participar: a onda no topo da faixa amarela vira do avesso (GSAP interpola o `d` do path).
-- Camadas de componentes: **Fundações** shadcn (`button`, `drawer`) sobre Radix; **Especialistas** Vaul (galeria), NumberFlow (contagem) e three.js (3D). Sem componente de design de terceiros: o Timeline da Aceternity e a dependência `motion` saíram.
+- Camadas de componentes: **Fundações** shadcn (`button`, `drawer`) sobre Radix; **Especialistas** Vaul (galeria) e NumberFlow (contagem). Sem componente de design de terceiros: o Timeline da Aceternity e a dependência `motion` saíram.
 
 ## ECC (Everything Claude Code) instalado só neste projeto
 

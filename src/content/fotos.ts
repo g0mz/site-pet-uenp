@@ -2,15 +2,26 @@
 
 export interface Foto {
   src: string
+  // Versão média (metade da largura, `-m.webp`) e a grande: o navegador escolhe pelo `sizes`.
+  srcSet: string
   alt: string
   paisagem?: boolean
 }
 
-const foto = (arquivo: string, alt: string, paisagem = false): Foto => ({
-  src: `${import.meta.env.BASE_URL}fotos/${arquivo}.webp`,
-  alt,
-  paisagem,
-})
+// Largura de uma foto nas grades de fotos (2 colunas no celular, 4 no desktop; paisagem ocupa duas).
+export const tamanhoNaGrade = (f: Foto): string =>
+  f.paisagem ? '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 92vw' : '(min-width: 1152px) 280px, (min-width: 768px) 25vw, 46vw'
+
+const foto = (arquivo: string, alt: string, paisagem = false): Foto => {
+  const base = `${import.meta.env.BASE_URL}fotos/${arquivo}`
+  const largura = paisagem ? 1200 : 900
+  return {
+    src: `${base}.webp`,
+    srcSet: `${base}-m.webp ${largura / 2}w, ${base}.webp ${largura}w`,
+    alt,
+    paisagem,
+  }
+}
 
 export const fotos = {
   equipe: foto(

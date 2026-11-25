@@ -1,20 +1,19 @@
 import NumberFlow from '@number-flow/react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { LiquidGlass } from '@/components/glass/LiquidGlass'
 import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/ui/drawer'
 import { editions, local, municipios } from '@/content/editions'
-import { galeria } from '@/content/fotos'
-import { gsap, MOVIMENTO, useGSAP } from '@/motion/gsap'
+import { galeria, tamanhoNaGrade } from '@/content/fotos'
 
-// Conta de 0 até o total quando o número aparece na tela.
+// A galeria completa (Vaul + Radix) só é baixada quando alguém vai abrir: o download começa
+// quando o mouse passa sobre o botão ou ele ganha foco, e ela abre no clique.
+const carregaGaleria = () => import('./GaleriaCompleta')
+const GaleriaCompleta = lazy(carregaGaleria)
+import { gsap, MOVIMENTO, ScrollTrigger, useGSAP } from '@/motion/gsap'
+
+// Conta de 0 até o total quando o número aparece na tela. Ao rolar de volta para antes
+// dele, volta a 0 (o efeito desfaz) e conta de novo na próxima descida.
 function Contagem({ valor }: { valor: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [atual, setAtual] = useState(0)
@@ -22,14 +21,15 @@ function Contagem({ valor }: { valor: number }) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        setAtual(valor)
-        observer.disconnect()
-      }
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top 90%',
+      onEnter: () => setAtual(valor),
+      onLeaveBack: () => setAtual(0),
+      // Se a página já abriu com o número passado (link direto, recarga no meio), mostra o total.
+      onRefresh: (s) => setAtual(s.progress > 0 ? valor : 0),
     })
-    observer.observe(el)
-    return () => observer.disconnect()
+    return () => st.kill()
   }, [valor])
 
   return (
@@ -45,6 +45,9 @@ const giros = ['-rotate-2', 'rotate-3', '-rotate-3', 'rotate-2', 'rotate-1', '-r
 
 export function Editions() {
   const ref = useRef<HTMLElement>(null)
+  const botaoGaleria = useRef<HTMLButtonElement>(null)
+  const [galeriaPedida, setGaleriaPedida] = useState(false)
+  const [galeriaAberta, setGaleriaAberta] = useState(false)
 
   // Efeito da seção: as fotos chegam espalhadas e tortas e se colam no lugar conforme a página rola.
   useGSAP(
@@ -92,6 +95,8 @@ export function Editions() {
           <li key={f.src} className={`${f.paisagem ? 'col-span-2' : ''} ${i > 3 ? 'hidden md:block' : ''}`}>
             <img
               src={f.src}
+              srcSet={f.srcSet}
+              sizes={tamanhoNaGrade(f)}
               alt={f.alt}
               loading="lazy"
               className={`figurinha w-full object-cover ${giros[i]} ${f.paisagem ? 'aspect-[4/3] md:aspect-[16/10]' : 'aspect-[3/4] md:aspect-auto md:h-full'}`}
@@ -105,33 +110,27 @@ export function Editions() {
           As duas edições aconteceram no {local}. Vieram escolas estaduais e municipais de{' '}
           {municipios.slice(0, -1).join(', ')} e {municipios.at(-1)}, a APAE e moradores da região.
         </p>
-        <Drawer>
-          <DrawerTrigger asChild>
-            <Button size="lg" className="h-12 justify-self-start rounded-full px-6 text-base">
-              Ver todas as fotos
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent className="max-h-[92svh]">
-            <DrawerHeader>
-              <DrawerTitle className="font-display text-3xl font-extrabold">Fotos das edições</DrawerTitle>
-              <DrawerDescription>Novembro de 2025 e junho de 2026.</DrawerDescription>
-            </DrawerHeader>
-            <div className="overflow-y-auto px-4 pb-8" data-lenis-prevent>
-              <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4">
-                {galeria.map((f) => (
-                  <li key={f.src} className={f.paisagem ? 'col-span-2' : ''}>
-                    <img
-                      src={f.src}
-                      alt={f.alt}
-                      loading="lazy"
-                      className={`w-full rounded-xl object-cover ${f.paisagem ? 'aspect-[4/3]' : 'aspect-[3/4]'}`}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </DrawerContent>
-        </Drawer>
+        <Button
+          ref={botaoGaleria}
+          size="lg"
+          aria-haspopup="dialog"
+          aria-expanded={galeriaAberta}
+          onPointerEnter={carregaGaleria}
+          onFocus={carregaGaleria}
+          onClick={() => {
+            setGaleriaPedida(true)
+            setGaleriaAberta(true)
+          }}
+          className="relative isolate h-12 justify-self-start rounded-full bg-transparent px-6 text-base text-papel transition-transform hover:scale-[1.04] hover:bg-transparent active:scale-95"
+        >
+          <LiquidGlass tom="rgb(20 33 61 / 0.88)" bisel={12} refracao={14} />
+          Ver todas as fotos
+        </Button>
+        {galeriaPedida && (
+          <Suspense fallback={null}>
+            <GaleriaCompleta aberta={galeriaAberta} onAbertaChange={setGaleriaAberta} gatilho={botaoGaleria} />
+          </Suspense>
+        )}
       </div>
     </Section>
   )

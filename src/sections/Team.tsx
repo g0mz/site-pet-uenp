@@ -9,7 +9,8 @@ const selos = ['bg-pena -rotate-2', 'bg-ceu-claro rotate-2', 'bg-papel -rotate-1
 export function Team() {
   const ref = useRef<HTMLElement>(null)
 
-  // Efeito da seção: os selos caem do alto e quicam até parar, um de cada vez.
+  // Efeito da seção: os selos caem do alto e quicam até parar, um de cada vez. Ao rolar de
+  // volta para cima, sobem de novo (o efeito desfaz), e caem outra vez na descida.
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
@@ -21,7 +22,7 @@ export function Team() {
           duration: 1.1,
           ease: 'bounce.out',
           stagger: 0.15,
-          scrollTrigger: { trigger: '[data-selos]', start: 'top 75%', once: true },
+          scrollTrigger: { trigger: '[data-selos]', start: 'top 75%', toggleActions: 'play none none reverse' },
         })
       })
       return () => mm.revert()

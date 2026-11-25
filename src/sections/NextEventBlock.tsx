@@ -1,3 +1,4 @@
+import { LiquidGlass } from '@/components/glass/LiquidGlass'
 import { Button } from '@/components/ui/button'
 import type { NextEvent } from '@/content/next-event'
 
@@ -23,8 +24,13 @@ export function NextEventBlock({ event }: { event: NextEvent }) {
       </p>
       {local && <p className="mt-2 text-lg">{local}</p>}
       {podeInscrever && (
-        <Button asChild size="lg" className="mt-5 rounded-full border-2 border-tinta bg-pena text-tinta hover:bg-pena/85">
+        <Button
+          asChild
+          size="lg"
+          className="relative isolate mt-5 rounded-full bg-transparent text-tinta transition-transform hover:scale-[1.04] hover:bg-transparent active:scale-95"
+        >
           <a href={event.linkInscricao} target="_blank" rel="noopener noreferrer">
+            <LiquidGlass tom="rgb(255 207 51 / 0.85)" bisel={10} refracao={12} />
             Fazer inscrição
           </a>
         </Button>

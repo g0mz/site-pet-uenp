@@ -59,6 +59,8 @@ export function HowItWorks() {
               >
                 <img
                   src={s.foto.src}
+                  srcSet={s.foto.srcSet}
+                  sizes="(min-width: 896px) 470px, (min-width: 768px) 50vw, 88vw"
                   alt={s.foto.alt}
                   width={900}
                   height={1200}

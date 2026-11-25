@@ -13,7 +13,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reduced) return
     const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000)
-    gsap.ticker.add(update)
+    // Primeiro da fila do ticker: o Lenis (e o ScrollTrigger, que ele chama) leem a posição do
+    // scroll antes de qualquer efeito escrever estilos no quadro. Ao contrário, cada leitura
+    // forçaria o navegador a recalcular estilos no meio do quadro.
+    gsap.ticker.add(update, false, true)
     gsap.ticker.lagSmoothing(0)
     return () => gsap.ticker.remove(update)
   }, [reduced])
