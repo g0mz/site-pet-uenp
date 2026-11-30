@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C · Percurso de lado</title>
+<link rel="stylesheet" href="./shared.css">
+<style>
+  .hero {
+    position: relative; height: calc(100svh - 58px); overflow: hidden;
+    background: linear-gradient(180deg, #9ad8ff 0%, var(--ceu) 60%, #2f95d6 100%);
+    --chao: 62%;
+  }
+  .sol {
+    position: absolute; right: 8vw; top: 8%; width: 18vmin; height: 18vmin; border-radius: 50%;
+    background: var(--pena); border: 3px solid var(--tinta); box-shadow: 0 0 0 18px rgb(255 207 51 / 0.35);
+  }
+  .camada { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
+  .morros { width: 260vw; }
+  .morros svg { position: absolute; left: 0; bottom: calc(100% - var(--chao) - 1px); width: 100%; height: 26%; }
+  .mundo { width: 420vw; }
+
+  .chao {
+    position: absolute; left: 0; right: 0; top: var(--chao); bottom: 0;
+    background: linear-gradient(180deg, #c98550 0 30%, #a9683a 30% 62%, #7a4423 62%);
+    border-top: 3px solid var(--tinta);
+  }
+  .chao::before { /* grama */
+    content: ''; position: absolute; left: 0; right: 0; top: -16px; height: 22px;
+    background: var(--grama); border-top: 3px solid var(--tinta); border-radius: 12px 12px 0 0;
+  }
+  .chao::after { /* linhas entre camadas de solo */
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent calc(30% - 1px), var(--tinta) calc(30% - 1px) 30%, transparent 30% calc(62% - 1px), var(--tinta) calc(62% - 1px) 62%, transparent 62%);
+    opacity: 0.35;
+  }
+  .fossil { position: absolute; z-index: 2; }
+
+  .abertura { position: absolute; left: 5vw; top: 10%; z-index: 5; }
+  .titulo { font-size: clamp(3rem, 7.5vw, 7.5rem); }
+  .sub { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.5vw, 22px); font-weight: 700; }
+
+  .placa { position: absolute; bottom: calc(100% - var(--chao) + 4px); translate: -50% 0; display: grid; justify-items: center; z-index: 3; }
+  .placa .tabua {
+    display: flex; gap: 10px; align-items: center; padding: 10px 16px 10px 10px; background: var(--papel);
+    border: 3px solid var(--tinta); border-radius: 16px; box-shadow: 0 6px 0 var(--tinta);
+    font-family: 'Bricolage Grotesque Variable', sans-serif; font-weight: 800; font-size: clamp(15px, 1.4vw, 22px);
+    max-width: 18ch; line-height: 1.05;
+  }
+  .placa .selo { width: 56px; height: 56px; flex: none; box-shadow: none; }
+  .placa .poste { width: 12px; height: 9vh; background: var(--terra); border: 3px solid var(--tinta); border-top: 0; }
+
+  .turma {
+    position: absolute; left: 68%; bottom: calc(100% - var(--chao) + 2px); translate: -50% 0; z-index: 10;
+    display: flex; align-items: flex-end; gap: 0.4vw;
+  }
+  .turma .p { height: 24vh; }
+  .turma .p.baixo { height: 19vh; }
+  .final { position: absolute; left: 392vw; top: 16%; translate: -50% 0; z-index: 5; text-align: center; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a href="./" class="marca display">Quintas da Ciência</a>
+  <nav><a class="pill-mock" href="./a-orbita.html">A · Órbita</a><a class="pill-mock" href="./b-mural.html">B · Mural</a><a class="pill-mock" aria-current="page" href="./c-percurso.html">C · Percurso</a></nav>
+</header>
+
+<section class="hero" id="hero">
+  <div class="sol" aria-hidden="true"></div>
+  <div class="camada morros" id="morros" aria-hidden="true">
+    <svg viewBox="0 0 2600 200" preserveAspectRatio="none"><path d="M0 200V120C150 40 300 40 450 110S750 20 950 100 1300 30 1500 110 1850 40 2050 100 2400 30 2600 100V200Z" fill="#7fd39a" stroke="#14213d" stroke-width="3"/></svg>
+  </div>
+
+  <div class="camada mundo" id="mundo">
+    <div class="abertura">
+      <h1 class="titulo"><span style="display:block">Quintas</span><span style="display:block">da Ciência</span></h1>
+      <p class="sub">Venha fazer o percurso pelos Sítios Científicos com a turma do Sítio</p>
+    </div>
+    <div class="chao" id="chao"></div>
+    <div class="final"><p class="cartao display" style="font-size:28px;rotate:-2deg">Próxima edição em breve</p></div>
+  </div>
+
+  <div class="turma" id="turma"></div>
+</section>
+
+<section class="depois"><div><h2 class="display" style="font-size:40px">O que é (próxima seção)</h2><p>Role de volta para cima para ver de novo.</p></div></section>
+<p class="nota"><b>C · Percurso de lado.</b> A hero fica presa e o scroll leva a turma andando para a direita, passando pelas placas dos sítios. Embaixo da grama, o corte do solo mostra fósseis, o mesossauro e um crânio.</p>
+
+<script type="module">
+  import { gsap, personagens, icones, sitios, img } from './shared.js'
+
+  const mundo = document.getElementById('mundo')
+  const chao = document.getElementById('chao')
+
+  // Placas dos sítios ao longo do caminho.
+  sitios.forEach((s, i) => {
+    const x = 120 + i * 55
+    mundo.insertAdjacentHTML('beforeend', `<div class="placa" style="left:${x}vw"><div class="tabua" style="rotate:${i % 2 ? 2 : -2}deg"><span class="selo">${icones[s.icone]}</span>${s.nome}</div><div class="poste"></div></div>`)
+  })
+
+  // Fósseis no corte do solo (posições em vw e % da altura do chão).
+  const T = 'stroke="#14213d" stroke-width="3" stroke-linecap="round" fill="none"'
+  const mesossauro = `<svg viewBox="0 0 320 90" width="320"><path d="M10 50c40-20 90 10 140 0s100-30 150-10" ${T} stroke="#fff6dc" stroke-width="6"/><path d="M10 50c40-20 90 10 140 0s100-30 150-10" ${T}/>${Array.from({length:14},(_,k)=>{const x=60+k*14;return `<path d="M${x} ${48-Math.sin(k/2)*6}v18" ${T} stroke="#fff6dc" stroke-width="4"/>`}).join('')}<path d="M300 40l-40-12 6 18z" fill="#fff6dc" stroke="#14213d" stroke-width="3"/><path d="M60 52l-10 26M110 54l-6 26M200 40l-8 26M240 34l-4 26" ${T} stroke="#fff6dc" stroke-width="4"/></svg>`
+  const fosseis = [
+    [8, 40, icones.osso.replace('<svg', '<svg width="70"')],
+    [42, 70, icones.cranio.replace('<svg', '<svg width="90"')],
+    [150, 4, mesossauro.replace('width="320"', 'width="460"')],
+    [212, 30, icones.osso.replace('<svg', '<svg width="60" style="rotate:60deg"')],
+    [270, 60, icones.cranio.replace('<svg', '<svg width="110"')],
+    [330, 35, icones.dna.replace('<svg', '<svg width="70"')],
+  ]
+  fosseis.forEach(([x, y, svg]) => chao.insertAdjacentHTML('beforeend', `<div class="fossil" style="left:${x}vw;top:${y}%">${svg}</div>`))
+
+  // A turma anda junta, presa no meio da tela.
+  const turma = document.getElementById('turma')
+  const els = personagens.map((p) => {
+    turma.insertAdjacentHTML('beforeend', img(p, 'p' + (['dona-benta', 'tia-nastacia'].includes(p.id) ? ' baixo' : '')))
+    return turma.lastElementChild
+  })
+
+  // Entrada: a turma chega andando pela esquerda.
+  gsap.from(turma, { x: '-80vw', duration: 1.6, ease: 'power2.out' })
+
+  // Passos: cada um quica em fase diferente enquanto o scroll anda.
+  const passo = { t: 0, v: 0.6 }
+  gsap.ticker.add((_, dt) => {
+    passo.t += (dt / 1000) * 6 * passo.v
+    els.forEach((el, i) => gsap.set(el, { y: -Math.abs(Math.sin(passo.t + i * 0.9)) * 10 * passo.v, rotate: Math.sin(passo.t + i * 0.9) * 3 * passo.v }))
+  })
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#hero', start: 'top top+=58', end: '+=320%', pin: true, scrub: 1,
+      onUpdate: (s) => { passo.v = 0.6 + Math.min(Math.abs(s.getVelocity()) / 800, 2) },
+    },
+  })
+  tl.to('#mundo', { x: () => -(mundo.offsetWidth - innerWidth), ease: 'none' }, 0)
+    .to('#morros', { x: () => -(document.getElementById('morros').offsetWidth - innerWidth) * 0.5, ease: 'none' }, 0)
+</script>
+</body>
+</html>

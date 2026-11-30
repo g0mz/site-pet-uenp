@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B · Chegada no mural</title>
+<link rel="stylesheet" href="./shared.css">
+<style>
+  .hero {
+    position: relative; height: calc(100svh - 58px); overflow: hidden;
+    background: linear-gradient(180deg, #9ad8ff 0%, var(--ceu) 60%, #2f95d6 100%);
+    display: grid; grid-template-columns: 0.8fr 1.4fr; align-items: center; gap: 3vw; padding: 0 4vw;
+  }
+  .texto { position: relative; z-index: 40; }
+  .titulo { font-size: clamp(2.8rem, 6vw, 6rem); }
+  .sub { margin-top: 18px; max-width: 26ch; font-size: clamp(17px, 1.4vw, 22px); font-weight: 700; }
+  .dica { margin-top: 22px; display: inline-flex; gap: 8px; align-items: center; font-weight: 700; }
+  .dica b { display: inline-block; animation: pula 1.2s infinite; }
+  @keyframes pula { 50% { translate: 0 6px; } }
+
+  .mapa {
+    position: relative; aspect-ratio: 4 / 3; width: min(100%, calc((100svh - 150px) * 4 / 3)); justify-self: center;
+    background:
+      radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.18) 0 2px, transparent 3px) 0 0 / 28px 28px,
+      #49c06f;
+    border: 3px solid var(--tinta); border-radius: 28px; box-shadow: 0 10px 0 var(--tinta); rotate: -1.5deg;
+  }
+  .mapa svg.chao { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .placa {
+    position: absolute; translate: -50% -50%; display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 6px; border: 2.5px solid var(--tinta); border-radius: 14px;
+    box-shadow: 0 4px 0 var(--tinta); font-family: 'Bricolage Grotesque Variable', sans-serif;
+    font-weight: 800; font-size: clamp(11px, 1vw, 15px); line-height: 1.05; max-width: 16ch; z-index: 5;
+  }
+  .placa .selo { width: 40px; height: 40px; flex: none; border-width: 2px; box-shadow: none; }
+  .placa .selo svg { width: 26px; height: 26px; }
+  .p { position: absolute; height: 34%; translate: -50% -88%; z-index: 20; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a href="./" class="marca display">Quintas da Ciência</a>
+  <nav><a class="pill-mock" href="./a-orbita.html">A · Órbita</a><a class="pill-mock" aria-current="page" href="./b-mural.html">B · Mural</a><a class="pill-mock" href="./c-percurso.html">C · Percurso</a></nav>
+</header>
+
+<section class="hero" id="hero">
+  <div class="texto">
+    <h1 class="titulo"><span style="display:block">Quintas</span><span style="display:block">da Ciência</span></h1>
+    <p class="sub">Um percurso pelos Sítios Científicos, com a turma do Sítio do Picapau Amarelo</p>
+    <p class="dica">Role para chamar a turma <b>↓</b></p>
+  </div>
+
+  <div class="mapa" id="mapa">
+    <svg class="chao" viewBox="0 0 400 300" aria-hidden="true">
+      <!-- lago -->
+      <path d="M300 40c30-10 70 5 70 30s-35 40-70 32-40-52 0-62z" fill="#7cc8f2" stroke="#14213d" stroke-width="2.5"/>
+      <!-- área de escavação -->
+      <rect x="270" y="190" width="95" height="70" rx="14" fill="#f2d48f" stroke="#14213d" stroke-width="2.5"/>
+      <path d="M290 225l14-10 8 6 16-12 10 8 12-6" fill="none" stroke="#b86b3a" stroke-width="3" stroke-linecap="round"/>
+      <!-- caminho -->
+      <path d="M40 260C90 200 60 130 120 110s120 30 150-20 60-20 90 40-40 80-110 110-170 10-200 20" fill="none" stroke="#fff6dc" stroke-width="14" stroke-linecap="round"/>
+      <path d="M40 260C90 200 60 130 120 110s120 30 150-20 60-20 90 40-40 80-110 110-170 10-200 20" fill="none" stroke="#14213d" stroke-width="2" stroke-dasharray="6 8"/>
+      <!-- casa amarela -->
+      <g transform="translate(170 40)">
+        <rect x="0" y="22" width="62" height="40" fill="#ffcf33" stroke="#14213d" stroke-width="2.5"/>
+        <path d="M-8 24L31 -4 70 24z" fill="#e8423f" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="24" y="38" width="14" height="24" fill="#b86b3a" stroke="#14213d" stroke-width="2"/>
+        <rect x="6" y="30" width="12" height="10" fill="#e3f3fc" stroke="#14213d" stroke-width="2"/>
+        <rect x="44" y="30" width="12" height="10" fill="#e3f3fc" stroke="#14213d" stroke-width="2"/>
+      </g>
+      <!-- árvores -->
+      <g stroke="#14213d" stroke-width="2.5"><circle cx="60" cy="60" r="24" fill="#2a9a50"/><circle cx="95" cy="45" r="18" fill="#2fae5b"/><circle cx="355" cy="140" r="16" fill="#2a9a50"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="depois"><div><h2 class="display" style="font-size:40px">O que é (próxima seção)</h2><p>Role de volta para cima para ver de novo.</p></div></section>
+<p class="nota"><b>B · Chegada no mural.</b> O mapa do sítio tem uma placa para cada Sítio Científico. Ao rolar, os personagens entram por todos os lados e grudam no mapa como figurinhas. Quem fica perto de qual placa é só ilustração: o padrinho de cada sítio ainda precisa ser confirmado.</p>
+
+<script type="module">
+  import { gsap, personagens, icones, sitios, img } from './shared.js'
+
+  const mapa = document.getElementById('mapa')
+  const cores = ['#ffcf33', '#e3f3fc', '#ffffff', '#ffd6d5', '#e7e2ff']
+  const posPlaca = [[16, 28], [72, 14], [80, 58], [18, 70], [50, 90]]
+  sitios.forEach((s, i) => {
+    const [x, y] = posPlaca[i]
+    mapa.insertAdjacentHTML('beforeend', `<div class="placa" style="left:${x}%;top:${y}%;background:${cores[i]};rotate:${i % 2 ? 3 : -3}deg"><span class="selo">${icones[s.icone]}</span>${s.nome}</div>`)
+  })
+
+  // Onde cada um gruda (x%, y% do pé) e de qual borda vem.
+  const destino = {
+    emilia: [44, 66, 'nada'], narizinho: [24, 58, 'esquerda'], pedrinho: [62, 56, 'cima'],
+    visconde: [70, 92, 'direita'], cuca: [93, 44, 'direita'], 'dona-benta': [30, 30, 'cima'], 'tia-nastacia': [72, 34, 'baixo'],
+  }
+  const origem = { esquerda: [-1500, 80], direita: [1200, -60], cima: [60, -900], baixo: [-40, 900], nada: [0, 0] }
+
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top+=58', end: '+=180%', pin: true, scrub: 0.8 } })
+  personagens.forEach((p) => {
+    const [x, y, de] = destino[p.id]
+    mapa.insertAdjacentHTML('beforeend', img(p, 'p'))
+    const el = mapa.lastElementChild
+    el.style.left = x + '%'; el.style.top = y + '%'
+    const rot = gsap.utils.random(-8, 8)
+    if (de === 'nada') {
+      gsap.from(el, { scale: 0, rotate: -20, duration: 0.9, delay: 0.3, ease: 'back.out(2)' })
+      gsap.set(el, { rotate: rot })
+      return
+    }
+    const [ox, oy] = origem[de]
+    tl.fromTo(el, { x: ox, y: oy, rotate: rot * 4, scale: 1.25 }, { x: 0, y: 0, rotate: rot, scale: 1, ease: 'back.out(1.8)', duration: 1 })
+  })
+  tl.to('.dica', { opacity: 0, duration: 0.3 }, 0)
+  gsap.from('.placa', { scale: 0, duration: 0.6, stagger: 0.08, ease: 'back.out(2)', delay: 0.2 })
+</script>
+</body>
+</html>

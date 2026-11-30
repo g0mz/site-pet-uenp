@@ -11,7 +11,7 @@
 
 ## Logo do evento
 
-`logo quintas da ciencia.jpg` (raiz do projeto, 997×997): medalhão creme com o nome em arco e sete personagens juntos: Tia Nastácia, Dona Benta, Cuca, Emília, Narizinho, Visconde de Sabugosa e Pedrinho. Em volta: planetas, DNA, ramos de folhas e um esqueleto de dinossauro (T. rex) embaixo. Traço cartum com contorno preto, cores chapadas.
+`originais/logo quintas da ciencia.jpg` (997×997): medalhão creme com o nome em arco e sete personagens juntos: Tia Nastácia, Dona Benta, Cuca, Emília, Narizinho, Visconde de Sabugosa e Pedrinho. Em volta: planetas, DNA, ramos de folhas e um esqueleto de dinossauro (T. rex) embaixo. Traço cartum com contorno preto, cores chapadas.
 
 ## Logos de apoio
 

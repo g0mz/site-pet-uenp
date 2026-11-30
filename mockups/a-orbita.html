@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A · Órbita do Sítio</title>
+<link rel="stylesheet" href="./shared.css">
+<style>
+  .hero {
+    position: relative; isolation: isolate; height: calc(100svh - 58px); overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 2vw; padding: 0 5vw;
+    /* Céu da noite para o dia, de cima para baixo. */
+    background: linear-gradient(180deg, #16234d 0%, #2b4592 26%, #4f97de 58%, #8fd0fa 86%, #b9e3fc 100%);
+  }
+  .ceu { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .ceu .estrelas {
+    position: absolute; inset: 0 0 35% 0;
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.9) 0 1.2px, transparent 1.8px) 0 0 / 52px 52px,
+      radial-gradient(circle, rgb(255 255 255 / 0.6) 0 0.9px, transparent 1.4px) 26px 19px / 67px 59px;
+    mask-image: linear-gradient(#000 20%, transparent);
+  }
+  .ceu svg { position: absolute; overflow: visible; }
+  .cadente {
+    position: absolute; top: 12%; left: 30%; width: 120px; height: 2px; rotate: -18deg; opacity: 0;
+    background: linear-gradient(90deg, transparent, #fff);
+  }
+
+  .texto { position: relative; z-index: 5; }
+  .titulo { font-size: clamp(3rem, 7.4vw, 7rem); }
+  .sub { margin-top: 20px; max-width: 30ch; font-size: clamp(18px, 1.6vw, 24px); font-weight: 700; color: var(--papel); text-shadow: 0 2px 0 var(--tinta); }
+  .texto .cartao { margin-top: 24px; display: inline-block; rotate: -2deg; }
+
+  .palco { position: relative; aspect-ratio: 1; width: min(100%, 76svh); justify-self: center; }
+  .trilha { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .logo-giro { position: absolute; left: 32%; top: 27%; width: 36%; z-index: 20; }
+  .logo { display: block; width: 100%; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 12px 0 6px var(--tinta); }
+  /* O ponto de origem (0,0) do palco é o pé do personagem; o GSAP só mexe em transform. */
+  .p {
+    position: absolute; left: 0; top: 0; height: 27%;
+    transform-origin: 50% 97%;
+    will-change: transform; backface-visibility: hidden;
+  }
+  .p.baixo { height: 21%; }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding-top: 24px; align-content: start; }
+    .palco { width: 92vw; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a href="./" class="marca display">Quintas da Ciência</a>
+  <nav><a class="pill-mock" aria-current="page" href="./a-orbita.html">A · Órbita</a><a class="pill-mock" href="./b-mural.html">B · Mural</a><a class="pill-mock" href="./c-percurso.html">C · Percurso</a></nav>
+</header>
+
+<section class="hero" id="hero">
+  <div class="ceu" aria-hidden="true">
+    <div class="estrelas"></div>
+    <div class="cadente" id="cadente"></div>
+    <!-- Constelação à esquerda, acima do título -->
+    <svg style="left:6%;top:6%" width="190" height="80" viewBox="0 0 190 80" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5">
+      <path d="M8 60L48 30 92 42 132 12 180 26"/>
+      <g fill="#fff" stroke="none"><circle cx="8" cy="60" r="3"/><circle cx="48" cy="30" r="2.5"/><circle cx="92" cy="42" r="3.5"/><circle cx="132" cy="12" r="2.5"/><circle cx="180" cy="26" r="3"/></g>
+    </svg>
+    <!-- Constelação no alto, à direita -->
+    <svg style="right:8%;top:5%" width="120" height="90" viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5">
+      <path d="M10 80L36 44 70 52 92 14M36 44L50 10"/>
+      <g fill="#fff" stroke="none"><circle cx="10" cy="80" r="2.5"/><circle cx="36" cy="44" r="3"/><circle cx="70" cy="52" r="2.5"/><circle cx="92" cy="14" r="3.5"/><circle cx="50" cy="10" r="2"/></g>
+    </svg>
+    <!-- Planeta com anel, só traço -->
+    <svg style="left:40%;top:9%" width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#ffcf33" stroke-width="2" stroke-linecap="round">
+      <circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="25" rx="19" ry="5" transform="rotate(-15 24 25)"/>
+    </svg>
+    <!-- Lua crescente, só traço -->
+    <svg style="right:4%;top:30%" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2">
+      <path d="M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6z"/>
+    </svg>
+    <!-- Brilhos de quatro pontas -->
+    <svg style="left:28%;top:30%" width="16" height="16" viewBox="0 0 24 24" fill="#ffcf33"><path d="M12 0Q13.5 10.5 24 12 13.5 13.5 12 24 10.5 13.5 0 12 10.5 10.5 12 0Z"/></svg>
+    <svg style="left:56%;top:22%" width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 0Q13.5 10.5 24 12 13.5 13.5 12 24 10.5 13.5 0 12 10.5 10.5 12 0Z"/></svg>
+    <svg style="left:4%;top:44%" width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 0Q13.5 10.5 24 12 13.5 13.5 12 24 10.5 13.5 0 12 10.5 10.5 12 0Z"/></svg>
+  </div>
+
+  <div class="texto">
+    <h1 class="titulo" data-entra><span style="display:block">Quintas</span><span style="display:block">da Ciência</span></h1>
+    <p class="sub" data-entra>Feira de ciências do PET Biologia da UENP, em Bandeirantes</p>
+    <div class="cartao display" data-entra>Próxima edição em breve</div>
+  </div>
+  <div class="palco" id="palco">
+    <svg class="trilha" aria-hidden="true">
+      <ellipse id="trilha-fundo" fill="none" stroke="rgb(20 33 61 / 0.25)" stroke-width="10"/>
+      <ellipse id="trilha" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-giro" id="logo-giro"><img class="logo" src="" alt="Logo do Quintas da Ciência" id="logo"></div>
+  </div>
+</section>
+
+<section class="depois"><div><h2 class="display" style="font-size:40px">O que é (próxima seção)</h2><p>Role de volta para cima para ver de novo.</p></div></section>
+<p class="nota"><b>A · Órbita.</b> Céu da noite para o dia, com estrelas, duas constelações, planeta, lua e uma estrela cadente de vez em quando. Só a turma gira em volta da logo, em cima do tracejado.</p>
+
+<script type="module">
+  import { gsap, personagens, logo, img } from './shared.js'
+
+  const palco = document.getElementById('palco')
+  document.getElementById('logo').src = logo
+
+  const pers = personagens.map((p) => {
+    palco.insertAdjacentHTML('beforeend', img(p, 'p' + (['dona-benta', 'tia-nastacia'].includes(p.id) ? ' baixo' : '')))
+    return { el: palco.lastElementChild, z: 0 }
+  })
+
+  const e = { giro: 0, abre: 0, entrada: 0, velocidade: 1 }
+  const TILT = (-8 * Math.PI) / 180
+  const trilha = document.getElementById('trilha')
+  const trilhaFundo = document.getElementById('trilha-fundo')
+
+  // O mesmo cálculo desenha o tracejado e posiciona os pés: ninguém sai da linha.
+  let w = palco.clientWidth
+  addEventListener('resize', () => { w = palco.clientWidth })
+
+  function posiciona() {
+    const c = w / 2
+    const rx = w * (0.47 + e.abre * 0.12) * e.entrada
+    const ry = w * (0.21 + e.abre * 0.06) * e.entrada
+    for (const el of [trilha, trilhaFundo]) {
+      el.setAttribute('cx', c); el.setAttribute('cy', c); el.setAttribute('rx', rx); el.setAttribute('ry', ry)
+      el.setAttribute('transform', `rotate(-8 ${c} ${c})`)
+    }
+    // O tracejado anda junto com a turma (perímetro aproximado de Ramanujan).
+    const perim = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)))
+    trilha.setAttribute('stroke-dashoffset', String((-e.giro / (Math.PI * 2)) * perim))
+
+    pers.forEach((p, i) => {
+      const a = e.giro + (i / pers.length) * Math.PI * 2
+      const ox = Math.cos(a) * rx, oy = Math.sin(a) * ry
+      const x = c + ox * Math.cos(TILT) - oy * Math.sin(TILT)
+      const y = c + ox * Math.sin(TILT) + oy * Math.cos(TILT)
+      const frente = Math.sin(a)
+      const s = (0.78 + 0.24 * (frente + 1) / 2) * Math.min(1, e.entrada * 1.2)
+      // Só transform, em 3D (camada própria na GPU, sem layout nem arredondamento de pixel).
+      // Ordem: escala em volta do pé, depois o pé vai para a origem, depois para o ponto da órbita.
+      p.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -97%) scale(${s})`
+      const z = frente > 0 ? 30 : 10
+      if (z !== p.z) { p.el.style.zIndex = z; p.z = z }
+    })
+  }
+
+  gsap.ticker.add((_, dt) => { e.giro += (dt / 1000) * 0.22 * e.velocidade; posiciona() })
+
+  gsap.from('[data-entra]', { y: 40, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.7)' })
+  gsap.from('#logo', { scale: 0, rotate: -180, duration: 1, ease: 'back.out(1.6)' })
+  gsap.to(e, { entrada: 1, duration: 1.4, delay: 0.4, ease: 'back.out(1.2)' })
+
+  // Estrela cadente discreta a cada poucos segundos.
+  gsap.timeline({ repeat: -1, repeatDelay: 5, delay: 2 })
+    .fromTo('#cadente', { x: 0, y: 0, opacity: 0 }, { x: 260, y: 90, opacity: 1, duration: 0.35, ease: 'power1.in' })
+    .to('#cadente', { x: 420, y: 140, opacity: 0, duration: 0.35, ease: 'power1.out' })
+
+  gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top+=58', end: '+=140%', pin: true, scrub: 1 } })
+    // A turma acelera e a órbita abre só um pouco; a logo dá exatamente uma volta e para onde começou.
+    .to(e, { velocidade: 2.2, ease: 'sine.inOut', duration: 1 }, 0)
+    .to(e, { abre: 1, ease: 'sine.inOut', duration: 1 }, 0)
+    .fromTo('#logo-giro', { rotate: 0 }, { rotate: 360, ease: 'none', duration: 1 }, 0)
+    .to('.texto', { y: -80, opacity: 0, duration: 0.5 }, 0.5)
+</script>
+</body>
+</html>
