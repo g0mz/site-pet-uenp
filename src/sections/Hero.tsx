@@ -149,11 +149,11 @@ export function Hero() {
       <HeroCeu />
 
       {/* A barra de vidro flutua por cima da hero: o espaço de cima é para ela. */}
-      <div className="mx-auto grid h-full max-w-6xl items-center gap-4 px-5 pt-28 pb-16 md:grid-cols-[1fr_1.15fr] md:pt-20 md:pb-0">
+      <div className="mx-auto grid h-full max-w-6xl items-center gap-4 px-5 md:gap-16 pt-28 pb-16 md:grid-cols-[1fr_1.15fr] md:pt-20 md:pb-0">
         <div data-texto className="relative z-40">
           <h1
             id="inicio-titulo"
-            className="text-[clamp(3.5rem,8.2vw,7.75rem)] leading-[0.92] whitespace-nowrap text-papel [paint-order:stroke_fill] [text-shadow:0_0.08em_0_var(--tinta)] [-webkit-text-stroke:0.07em_var(--tinta)]"
+            className="text-[clamp(3.5rem,7.4vw,7rem)] leading-[0.92] whitespace-nowrap text-papel [paint-order:stroke_fill] [text-shadow:0_0.08em_0_var(--tinta)] [-webkit-text-stroke:0.07em_var(--tinta)]"
           >
             <span className="block">Quintas</span>
             <span className="block">da Ciência</span>
