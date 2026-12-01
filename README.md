@@ -11,7 +11,7 @@ Endereço da prévia: https://g0mz.github.io/site-pet-uenp/
 ### O que já foi feito
 
 - **Estrutura do site**: página única com as seções Início (com o anúncio da próxima edição), O que é, Percurso (os Sítios Científicos), Edições, Quem faz e Como participar.
-- **Visual**: identidade inspirada no Sítio do Picapau Amarelo, com cores vivas, fotos em estilo de figurinha, objetos 3D no topo da página e animações ao rolar.
+- **Visual**: identidade inspirada no Sítio do Picapau Amarelo, com cores vivas, fotos em estilo de figurinha, os personagens do Sítio girando em volta da logo do evento no topo da página, cabeçalho com efeito de vidro e animações ao rolar.
 - **Bloco da próxima edição**: hoje mostra "Próxima edição em breve". Quando houver data, basta trocar uma linha para exibir data, local e o botão de inscrição.
 - **Conteúdo inicial**: textos montados a partir do material enviado pelo PET (descrição do evento, sítios, edições, municípios e equipe).
 - **Publicação automática**: toda alteração aprovada vai para o ar sozinha, após uma verificação de que a página abre corretamente.
@@ -35,7 +35,7 @@ Endereço da prévia: https://g0mz.github.io/site-pet-uenp/
 
 ## Parte técnica
 
-Página única feita com Vite, React, Tailwind, Lenis, GSAP e React Three Fiber.
+Página única feita com Vite, React, Tailwind, Lenis e GSAP.
 
 ## Rodar localmente
 
