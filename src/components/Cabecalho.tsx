@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ItemVidro } from '@/components/glass/ItemVidro'
 import { LiquidGlass } from '@/components/glass/LiquidGlass'
 import { logoEventoPequena } from '@/content/personagens'
+import { logos } from '@/content/logos'
 import { cn } from '@/lib/utils'
 import { ScrollTrigger } from '@/motion/gsap'
 
@@ -36,6 +37,7 @@ function useSobreAHero(): boolean {
 // Barra flutuante de vidro líquido. Como no iOS, o texto troca de cor conforme o que passa por trás.
 export function Cabecalho() {
   const escuro = useSobreAHero()
+  const [uenp, pet] = logos
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
@@ -49,6 +51,23 @@ export function Cabecalho() {
         )}
       >
         <LiquidGlass tom={escuro ? 'rgb(255 255 255 / 0.06)' : 'rgb(255 255 255 / 0.5)'} bisel={14} refracao={18} />
+        {/* UENP e PET numa pílula branca, porque o azul da UENP some no céu escuro. Recolhem onde a
+            cápsula não cabe na tela: tablet (com os links) e, depois da hero, celular (com a marca). */}
+        <div
+          className={cn(
+            'grid grid-cols-[1fr] transition-[grid-template-columns,opacity,visibility] duration-500 ease-out',
+            escuro
+              ? 'md:max-lg:invisible md:max-lg:grid-cols-[0fr] md:max-lg:opacity-0'
+              : 'max-lg:invisible max-lg:grid-cols-[0fr] max-lg:opacity-0',
+          )}
+        >
+          <div className="min-w-0 overflow-hidden">
+            <div className="mr-3 flex items-center gap-2.5 rounded-full bg-papel px-2.5 py-1.5 ring-1 ring-tinta/10">
+              <img src={uenp.src} alt={uenp.nome} width={uenp.largura} height={uenp.altura} className="h-3.5 w-auto" />
+              <img src={pet.src} alt={pet.nome} width={pet.largura} height={pet.altura} className="h-4 w-auto" />
+            </div>
+          </div>
+        </div>
         <div
           inert={escuro}
           className={cn(
@@ -59,10 +78,11 @@ export function Cabecalho() {
           <div className="min-w-0 overflow-hidden">
             <ItemVidro
               href="#inicio"
-              className="mr-3 py-1.5 pl-1.5 font-display text-lg font-extrabold tracking-tight md:mr-6"
+              className="mr-1 py-1.5 pl-1.5 font-display text-sm font-extrabold tracking-tight md:mr-3 lg:text-base xl:mr-6 xl:text-lg"
             >
               <img src={logoEventoPequena} alt="" width={32} height={32} loading="lazy" className="size-8 rounded-full" />
-              Quintas da Ciência
+              {/* Só a logo onde o nome não cabe inteiro (o leitor de tela continua lendo). */}
+              <span className="max-[359px]:sr-only md:max-lg:sr-only">Quintas da Ciência</span>
             </ItemVidro>
           </div>
         </div>

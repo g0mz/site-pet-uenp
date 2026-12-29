@@ -14,7 +14,7 @@ Endereço da prévia: https://g0mz.github.io/site-pet-uenp/
 - **Visual**: identidade inspirada no Sítio do Picapau Amarelo, com cores vivas, fotos em estilo de figurinha, os personagens do Sítio girando em volta da logo do evento no topo da página, cabeçalho com efeito de vidro e animações ao rolar.
 - **Bloco da próxima edição**: hoje mostra "Próxima edição em breve". Quando houver data, basta trocar uma linha para exibir data, local e o botão de inscrição.
 - **Conteúdo inicial**: textos montados a partir do material enviado pelo PET (descrição do evento, sítios, edições, municípios e equipe).
-- **Pedidos da reunião do PET**: logos da UENP e do PET no rodapé, "da UENP" no título, ODS e roteiro em cada sítio, e linha do tempo das edições com um carrossel de fotos para cada uma.
+- **Pedidos da reunião do PET**: logos da UENP e do PET no cabeçalho e no rodapé, "da UENP" no título, ODS e roteiro em cada sítio, e linha do tempo das edições com um carrossel de fotos para cada uma.
 - **Publicação automática**: toda alteração aprovada vai para o ar sozinha, após uma verificação de que a página abre corretamente.
 
 ### O que está provisório
@@ -62,7 +62,7 @@ Todo o texto fica em `src/content/`. Não precisa mexer nos componentes.
 | `src/content/site.ts` | Contatos e como agendar a visita |
 | `src/content/sitios.ts` | Paradas do percurso (Sítios Científicos), com roteiro e ODS |
 | `src/content/ods.ts` | Nome e cor de cada ODS |
-| `src/content/logos.ts` | Logos do rodapé (arquivos em `public/logos/`) |
+| `src/content/logos.ts` | Logos do cabeçalho e do rodapé (arquivos em `public/logos/`) |
 | `src/content/editions.ts` | Edições anteriores (datas, participantes e fotos do carrossel), local e municípios |
 | `src/content/team.ts` | Coordenação, grupos e apoio |
 | `src/content/fotos.ts` | Fotos e textos alternativos (arquivos em `public/fotos/`) |

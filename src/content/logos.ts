@@ -1,4 +1,4 @@
-// Logos da faixa "Realização" do rodapé. Arquivos em public/logos/.
+// Logos do cabeçalho e da faixa "Realização" do rodapé. Arquivos em public/logos/.
 
 export interface Logo {
   // Nome completo, usado como texto alternativo.
