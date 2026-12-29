@@ -1,16 +1,16 @@
 import NumberFlow from '@number-flow/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { CarrosselFotos } from '@/components/CarrosselFotos'
 import { LiquidGlass } from '@/components/glass/LiquidGlass'
 import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
 import { editions, local, municipios } from '@/content/editions'
-import { galeria, tamanhoNaGrade } from '@/content/fotos'
+import { gsap, MOVIMENTO, ScrollTrigger, useGSAP } from '@/motion/gsap'
 
 // A galeria completa (Vaul + Radix) só é baixada quando alguém vai abrir: o download começa
 // quando o mouse passa sobre o botão ou ele ganha foco, e ela abre no clique.
 const carregaGaleria = () => import('./GaleriaCompleta')
 const GaleriaCompleta = lazy(carregaGaleria)
-import { gsap, MOVIMENTO, ScrollTrigger, useGSAP } from '@/motion/gsap'
 
 // Conta de 0 até o total quando o número aparece na tela. Ao rolar de volta para antes
 // dele, volta a 0 (o efeito desfaz) e conta de novo na próxima descida.
@@ -39,30 +39,27 @@ function Contagem({ valor }: { valor: number }) {
   )
 }
 
-// Fotos da colagem: paisagem ocupa duas colunas. Só as quatro primeiras aparecem no celular.
-const colagem = [galeria[0], galeria[2], galeria[4], galeria[3], galeria[5], galeria[6]]
-const giros = ['-rotate-2', 'rotate-3', '-rotate-3', 'rotate-2', 'rotate-1', '-rotate-2']
-
 export function Editions() {
   const ref = useRef<HTMLElement>(null)
   const botaoGaleria = useRef<HTMLButtonElement>(null)
   const [galeriaPedida, setGaleriaPedida] = useState(false)
   const [galeriaAberta, setGaleriaAberta] = useState(false)
 
-  // Efeito da seção: as fotos chegam espalhadas e tortas e se colam no lugar conforme a página rola.
+  // Efeito da seção: a linha tracejada da linha do tempo se desenha de cima para baixo conforme a
+  // página rola. É clip-path com scrub, então desfaz ao subir e o tracejado não se deforma.
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add(MOVIMENTO, () => {
-        gsap.from('[data-colagem] > li', {
-          x: () => gsap.utils.random(-320, 320),
-          y: () => gsap.utils.random(180, 420),
-          rotation: () => gsap.utils.random(-40, 40),
-          opacity: 0,
-          ease: 'power2.out',
-          stagger: 0.08,
-          scrollTrigger: { trigger: '[data-colagem]', start: 'top 90%', end: 'top 35%', scrub: true },
-        })
+        gsap.fromTo(
+          '[data-linha]',
+          { clipPath: 'inset(0% 0% 100% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            ease: 'none',
+            scrollTrigger: { trigger: '[data-linha-pai]', start: 'top 75%', end: 'bottom 60%', scrub: true },
+          },
+        )
       })
       return () => mm.revert()
     },
@@ -71,39 +68,43 @@ export function Editions() {
 
   return (
     <Section ref={ref} id="edicoes" titulo="Duas edições, mais de 1.400 visitantes">
-      <dl className="grid gap-6 sm:grid-cols-2 sm:gap-10">
-        {editions.map((ed, i) => (
-          <div
-            key={ed.numero}
-            className={`rounded-2xl border-2 border-tinta p-6 shadow-[0_6px_0_var(--tinta)] ${i ? 'rotate-1 bg-ceu-claro' : '-rotate-1 bg-pena'}`}
-          >
-            <dt className="text-lg">
-              <span className="font-bold">{ed.numero}</span>, {ed.datas}
-            </dt>
-            <dd className="mt-2">
-              <span className="font-display text-6xl font-extrabold md:text-7xl">
-                <Contagem valor={ed.participantes} />
-              </span>
-              <span className="mt-1 block text-lg">participantes</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <ul data-colagem className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-        {colagem.map((f, i) => (
-          <li key={f.src} className={`${f.paisagem ? 'col-span-2' : ''} ${i > 3 ? 'hidden md:block' : ''}`}>
-            <img
-              src={f.src}
-              srcSet={f.srcSet}
-              sizes={tamanhoNaGrade(f)}
-              alt={f.alt}
-              loading="lazy"
-              className={`figurinha w-full object-cover ${giros[i]} ${f.paisagem ? 'aspect-[4/3] md:aspect-[16/10]' : 'aspect-[3/4] md:aspect-auto md:h-full'}`}
-            />
-          </li>
-        ))}
-      </ul>
+      <div data-linha-pai className="relative">
+        <span
+          aria-hidden="true"
+          data-linha
+          className="absolute inset-y-0 left-[7.5px] w-0 border-l-[3px] border-dashed border-tinta md:left-[16.5px]"
+        />
+        {/* minmax(0,1fr): sem isso a coluna cresce até a largura de todas as fotos do carrossel. */}
+        <ol className="grid grid-cols-[minmax(0,1fr)] gap-20 md:gap-24">
+          {editions.map((ed, i) => (
+            <li key={ed.numero} className="relative pl-7 md:pl-20">
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-[18px] size-4 rounded-full border-[3px] border-tinta bg-pena md:top-[22.5px] md:size-8"
+              />
+              <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+                <div>
+                  <h3 className="text-5xl leading-none md:text-7xl">{ed.numero}</h3>
+                  <time dateTime={ed.inicio} className="mt-3 block text-lg">
+                    {ed.datas}
+                  </time>
+                </div>
+                <p
+                  className={`flex flex-wrap items-baseline gap-x-3 rounded-2xl border-2 border-tinta px-6 py-3 shadow-[0_6px_0_var(--tinta)] ${i % 2 ? 'rotate-1 bg-ceu-claro' : '-rotate-1 bg-pena'}`}
+                >
+                  <span className="font-display text-6xl leading-none font-extrabold md:text-7xl">
+                    <Contagem valor={ed.participantes} />
+                  </span>
+                  <span className="text-lg">participantes</span>
+                </p>
+              </div>
+              <div className="mt-8">
+                <CarrosselFotos fotos={ed.fotos} edicao={ed.numero} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <div className="mt-14 grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-end">
         <p className="max-w-prose text-lg">

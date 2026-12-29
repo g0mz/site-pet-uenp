@@ -14,18 +14,23 @@ Endereço da prévia: https://g0mz.github.io/site-pet-uenp/
 - **Visual**: identidade inspirada no Sítio do Picapau Amarelo, com cores vivas, fotos em estilo de figurinha, os personagens do Sítio girando em volta da logo do evento no topo da página, cabeçalho com efeito de vidro e animações ao rolar.
 - **Bloco da próxima edição**: hoje mostra "Próxima edição em breve". Quando houver data, basta trocar uma linha para exibir data, local e o botão de inscrição.
 - **Conteúdo inicial**: textos montados a partir do material enviado pelo PET (descrição do evento, sítios, edições, municípios e equipe).
+- **Pedidos da reunião do PET**: logos da UENP e do PET no rodapé, "da UENP" no título, ODS e roteiro em cada sítio, e linha do tempo das edições com um carrossel de fotos para cada uma.
 - **Publicação automática**: toda alteração aprovada vai para o ar sozinha, após uma verificação de que a página abre corretamente.
 
 ### O que está provisório
 
 - **Fotos**: são de edições anteriores e serão trocadas por fotos atuais.
 - **Dados da última edição** (datas, número de participantes, municípios): vieram do material inicial e precisam ser conferidos pela equipe.
-- **Texto de cada sítio** e o personagem associado a cada um: precisam de confirmação.
+- **Texto, roteiro e ODS de cada sítio** e o personagem associado a cada um: precisam de confirmação. Parte dos ODS foi lida nos banners das fotos; os de Biodiversidade, Adaptação e Seleção Natural e Evolução Humana são só proposta.
+- **Fotos de cada edição**: a divisão entre a 1ª e a 2ª edição foi deduzida e pode estar errada.
+- **Logos**: a do PET foi recortada do pôster e a da UENP tem baixa resolução.
 
 ### O que falta (precisamos da ajuda de vocês)
 
 - E-mail e Instagram oficiais do PET Biologia.
 - Como uma escola agenda a visita (contato, prazo, formulário).
+- Arquivos oficiais das logos da UENP e do PET, em alta resolução.
+- De que edição é cada foto.
 - Fotos atualizadas do evento, com autorização de uso de imagem.
 - Revisão dos números e textos da última edição.
 - Data, local e link de inscrição da próxima edição, quando forem definidos.
@@ -55,8 +60,10 @@ Todo o texto fica em `src/content/`. Não precisa mexer nos componentes.
 | `.env` | URL pública, nome e descrição do site (usados também nas prévias de link) |
 | `src/content/next-event.ts` | Bloco do próximo evento. Troque o `status` para mudar de fase |
 | `src/content/site.ts` | Contatos e como agendar a visita |
-| `src/content/sitios.ts` | Paradas do percurso (Sítios Científicos) |
-| `src/content/editions.ts` | Edições anteriores, local e municípios |
+| `src/content/sitios.ts` | Paradas do percurso (Sítios Científicos), com roteiro e ODS |
+| `src/content/ods.ts` | Nome e cor de cada ODS |
+| `src/content/logos.ts` | Logos do rodapé (arquivos em `public/logos/`) |
+| `src/content/editions.ts` | Edições anteriores (datas, participantes e fotos do carrossel), local e municípios |
 | `src/content/team.ts` | Coordenação, grupos e apoio |
 | `src/content/fotos.ts` | Fotos e textos alternativos (arquivos em `public/fotos/`) |
 
@@ -76,7 +83,9 @@ git grep "TODO(conteúdo)"
 ```
 
 - Contatos do PET Biologia e como as escolas agendam a visita (`site.ts`)
-- Confirmar o texto e o personagem padrinho de cada sítio (`sitios.ts`)
+- Confirmar o texto, o roteiro, os ODS e o personagem padrinho de cada sítio (`sitios.ts`)
+- Confirmar de que edição é cada foto (`editions.ts`)
+- Trocar as logos pelos arquivos oficiais (`logos.ts`)
 - Imagem de prévia de link `public/og.png` (1200×630) e a tag no `index.html`
 
 ## Publicação

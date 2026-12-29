@@ -1,4 +1,5 @@
 import { Cabecalho } from '@/components/Cabecalho'
+import { Rodape } from '@/components/Rodape'
 import { SmoothScroll } from '@/motion/SmoothScroll'
 import { About } from '@/sections/About'
 import { Editions } from '@/sections/Editions'
@@ -19,12 +20,7 @@ export default function App() {
         <Team />
         <Signup />
       </main>
-      <footer className="bg-tinta px-5 py-10 text-papel">
-        <p className="mx-auto max-w-6xl">
-          Quintas da Ciência da UENP, um projeto do PET Biologia no Campus Luiz Meneghel, em
-          Bandeirantes (PR).
-        </p>
-      </footer>
+      <Rodape />
     </SmoothScroll>
   )
 }

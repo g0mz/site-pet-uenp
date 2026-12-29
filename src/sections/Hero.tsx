@@ -155,12 +155,16 @@ export function Hero() {
             id="inicio-titulo"
             className="text-[clamp(3.5rem,7.4vw,7rem)] leading-[0.92] whitespace-nowrap text-papel [paint-order:stroke_fill] [text-shadow:0_0.08em_0_var(--tinta)] [-webkit-text-stroke:0.07em_var(--tinta)]"
           >
-            <span className="block">Quintas</span>
-            <span className="block">da Ciência</span>
+            <span className="block">Quintas</span>{' '}
+            <span className="block">da Ciência</span>{' '}
+            {/* Linha menor. Contorno e sombra são redeclarados: herdados do h1 ficariam grossos demais aqui (em valor absoluto). */}
+            <span className="block text-[0.6em] text-pena [text-shadow:0_0.08em_0_var(--tinta)] [-webkit-text-stroke:0.07em_var(--tinta)]">
+              da UENP
+            </span>
           </h1>
           {/* Texto branco aqui porque o céu é escuro onde ele fica (contraste acima de 4,5:1). */}
           <p className="mt-6 max-w-md font-display text-xl font-bold text-papel [text-shadow:0_2px_0_var(--tinta)] md:text-2xl">
-            Feira de ciências do PET Biologia da UENP, em Bandeirantes
+            Feira de ciências do PET Biologia, em Bandeirantes
           </p>
           <p className="mt-3 max-w-md text-lg text-papel [text-shadow:0_1px_0_var(--tinta)] md:text-xl">
             Escolas e comunidade fazem um percurso pelos Sítios Científicos, cada um apadrinhado

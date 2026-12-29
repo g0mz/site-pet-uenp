@@ -129,8 +129,8 @@ Escolhida entre três direções (livro pop-up, expedição na mata e feira de f
 - Efeito por seção (pedido do usuário, no lugar da regra do destaque único):
   - Hero: título em duas linhas com contorno e sombra tinta; a turma do Sítio gira em volta da logo (ver "Hero Órbita do Sítio" acima).
   - O que é: uma lupa passeia pela foto e amplia o que está embaixo (variáveis CSS `--lx`/`--ly` animadas pelo GSAP).
-  - Percurso: cartões dos sítios grudam (`sticky`) e se empilham; o de baixo encolhe e entorta.
-  - Edições: a colagem de fotos chega espalhada e se cola no lugar (scrub); contagem com NumberFlow.
+  - Percurso: cartões dos sítios (com roteiro e selos dos ODS) grudam (`sticky`) e se empilham; o de baixo encolhe e entorta. Só em telas de 1280×710 para cima, onde o cartão mais alto cabe (constante `GRUDAR` e a variante do `li` precisam ser iguais); nas menores é lista normal.
+  - Edições: linha do tempo; a linha tracejada se desenha com o scroll (clip-path, scrub), contagem com NumberFlow e um carrossel por edição (`CarrosselFotos.tsx`, scroll-snap nativo, sem biblioteca).
   - Quem faz: os selos caem e quicam (`bounce.out`, uma vez).
   - Como participar: a onda no topo da faixa amarela vira do avesso (GSAP interpola o `d` do path).
 - Camadas de componentes: **Fundações** shadcn (`button`, `drawer`) sobre Radix; **Especialistas** Vaul (galeria) e NumberFlow (contagem). Sem componente de design de terceiros: o Timeline da Aceternity e a dependência `motion` saíram.
